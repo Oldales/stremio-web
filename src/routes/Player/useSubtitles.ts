@@ -23,7 +23,6 @@ import type {
     UseSubtitlesResult,
 } from './useSubtitles.types';
 
-const OPEN_SUBTITLES_ORIGIN = /^OpenSubtitles(?:\s|$)/i;
 const OPEN_SUBTITLES_ADDON_ID = 'org.stremio.opensubtitlesv3';
 
 const withFallbackLabels = (tracks?: SubtitleTrack[] | null): SubtitleTrack[] => {
@@ -249,9 +248,6 @@ const useSubtitles = ({
         && addons.some((addon) => {
             return addon.manifest.id === OPEN_SUBTITLES_ADDON_ID && addon.flags.official;
         });
-    const syncReady = externalSubtitles.some((track) => {
-        return typeof track.origin === 'string' && OPEN_SUBTITLES_ORIGIN.test(track.origin);
-    });
     const hasTracks = allTracks.length > 0;
     const applySubtitleStyle = useCallback(() => {
         const currentSettings = settingsRef.current;
@@ -705,7 +701,6 @@ const useSubtitles = ({
         autoSync: canSync ?
             {
                 status,
-                disabled: !syncReady,
                 onSync: syncSelectedSubtitles,
             }
             :
@@ -723,7 +718,6 @@ const useSubtitles = ({
         settings.interfaceLanguage,
         settings.subtitlesLanguage,
         status,
-        syncReady,
         syncSelectedSubtitles,
         video.state.extraSubtitlesOffset,
         video.state.extraSubtitlesPreview.length,
