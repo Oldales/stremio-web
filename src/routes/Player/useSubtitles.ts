@@ -21,6 +21,7 @@ import {
     mergeTracks,
 } from './subtitleSync';
 import type {
+    LiveSyncState,
     SubtitleSource,
     SubtitleTrack,
     UseSubtitlesArgs,
@@ -60,6 +61,14 @@ const formatSyncedMessage = (track: SubtitleTrack) => {
     const offset = getOffset(track);
 
     return offset ? `${language} · ${formatOffset(offset)}` : language;
+};
+
+const getLiveSyncState = (loading: boolean, previewAvailable: boolean): LiveSyncState => {
+    if (loading) {
+        return 'preparing';
+    }
+
+    return previewAvailable ? 'ready' : 'disabled';
 };
 
 const findTrackById = (tracks: SubtitleTrack[], id?: string | null) => {
@@ -338,9 +347,13 @@ const useSubtitles = ({
         bestTrack,
         suggestedTrack,
     );
-    const showLiveSync = hasPremium
-        && typeof video.state.selectedExtraSubtitlesTrackId === 'string'
-        && video.state.extraSubtitlesPreview.length > 0;
+    const liveSync = hasPremium ?
+        getLiveSyncState(
+            loadingExtraSubtitleId !== null,
+            typeof video.state.selectedExtraSubtitlesTrackId === 'string' && video.state.extraSubtitlesPreview.length > 0,
+        )
+        :
+        null;
     const hasTracks = allTracks.length > 0;
     const applySubtitleStyle = useCallback(() => {
         const currentSettings = settingsRef.current;
@@ -832,7 +845,7 @@ const useSubtitles = ({
         extraSubtitlesDelay: video.state.selectedExtraSubtitlesTrackId === null ? null : effectiveDelay,
         extraSubtitlesSize: video.state.extraSubtitlesSize,
         assSubtitlesStylingActive: video.state.assSubtitlesStylingActive,
-        showLiveSync,
+        liveSync,
         onSubtitlesTrackSelected: selectEmbeddedTrack,
         onExtraSubtitlesTrackSelected: selectExtraTrack,
         onSubtitlesOffsetChanged: changeOffset,
@@ -862,7 +875,7 @@ const useSubtitles = ({
         selectExtraTrack,
         settings.interfaceLanguage,
         settings.subtitlesLanguage,
-        showLiveSync,
+        liveSync,
         startAutoSync,
         suggestedTrack,
         video.state.extraSubtitlesOffset,
