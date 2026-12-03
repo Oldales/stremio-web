@@ -311,6 +311,7 @@ const useSubtitles = ({
     }, [selectedExtraTrack, video.state.selectedSubtitlesTrackId, video.state.subtitlesTracks]);
     // the outcome is announced by a toast, so only report each transition once
     const reportedSyncStatus = useRef(status);
+    const autoSyncSelectedId = useRef<string | null>(null);
     const canSync = hasPremium
         && Boolean(player.selected?.subtitlesPath)
         && (extraSubtitleTracks.length > 0 || addons.some(providesSubtitles));
@@ -373,6 +374,7 @@ const useSubtitles = ({
     }, [streamStateChanged]);
 
     const setExtraSubtitlesTrack = useCallback((id: string | null) => {
+        autoSyncSelectedId.current = null;
         if (id === null || videoRef.current.state.selectedExtraSubtitlesTrackId !== id) {
             setLoadingExtraSubtitleId(id);
         }
@@ -683,6 +685,7 @@ const useSubtitles = ({
                 if (bestTrack) {
                     if (bestTrack.id !== selectedExtraTrack?.id) {
                         selectExtraTrack(bestTrack);
+                        autoSyncSelectedId.current = bestTrack.id;
                     }
                     toast.show({
                         type: 'success',
@@ -725,6 +728,11 @@ const useSubtitles = ({
 
         const onExtraSubtitlesTrackLoaded = (track: SubtitleTrack) => {
             setLoadingExtraSubtitleId((id) => id === track.id ? null : id);
+            if (autoSyncSelectedId.current === track.id) {
+                autoSyncSelectedId.current = null;
+                return;
+            }
+
             toast.show({
                 type: 'success',
                 title: t('PLAYER_SUBTITLES_LOADED'),
