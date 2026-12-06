@@ -83,13 +83,20 @@ const Search = () => {
                                         );
                                     }
                                     case 'Err': {
-                                        if (catalog.content.content !== 'EmptyContent') {
+                                        const err = catalog.content.content;
+                                        const isEmpty = typeof err === 'object' ? err?.type === 'EmptyContent' : err === 'EmptyContent';
+                                        if (!isEmpty) {
+                                            const message = typeof err === 'string'
+                                                ? err
+                                                : typeof err?.content === 'string'
+                                                    ? err.content
+                                                    : err?.content?.message ?? err?.type ?? '';
                                             return (
                                                 <MetaRow
                                                     key={index}
                                                     className={classnames(styles['search-row'], 'animation-fade-in')}
                                                     catalog={catalog}
-                                                    message={catalog.content.content}
+                                                    message={message}
                                                 />
                                             );
                                         }

@@ -593,7 +593,7 @@ const Player = () => {
         cancelKeyboardSeek();
         video.unload();
 
-        if (player.selected && player.stream?.type === 'Ready' && streamingServer.settings?.type !== 'Loading' && !waitingForTorrentEpisode) {
+        if (player.selected && player.stream?.type === 'Ready' && (streamingServer.settings?.type !== 'Loading' || globalThis.__veraNativePlayer === true) && !waitingForTorrentEpisode) {
             video.load({
                 stream: {
                     ...player.stream.content,

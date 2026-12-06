@@ -18,7 +18,11 @@ const useVisibleCatalogs = ({ catalogs, loadRange, leadingRows = 0, preloadRows 
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const catalogRows = useMemo(() => catalogs
         .map((catalog, index) => ({ catalog, index }))
-        .filter(({ catalog }) => catalog.content?.type !== 'Err' || catalog.content.content !== 'EmptyContent'), [catalogs]);
+        .filter(({ catalog }) => {
+            if (catalog.content?.type !== 'Err') return true;
+            const err = catalog.content.content;
+            return typeof err === 'object' ? err.type !== 'EmptyContent' : err !== 'EmptyContent';
+        }), [catalogs]);
 
     const measure = useCallback(() => {
         if (!active || !scrollContainerRef.current || catalogRows.length === 0) return;
@@ -31,8 +35,8 @@ const useVisibleCatalogs = ({ catalogs, loadRange, leadingRows = 0, preloadRows 
         const lastIndex = Math.min(maxRow, range.end - leadingRows);
         const lastRowIndex = lastIndex < 0 ? firstRow.index - 1 : catalogRows[lastIndex].index;
         const start = Math.max(0, firstRow.index - preloadRows);
-        const end = Math.min(catalogs.length - 1, lastRowIndex + preloadRows);
-        if (end >= start) loadRange({ start, end });
+        const end = Math.min(catalogs.length, lastRowIndex + preloadRows + 1);
+        if (end > start) loadRange({ start, end });
     }, [active, catalogRows, catalogs.length, leadingRows, preloadRows, loadRange]);
 
     const onScroll = useMemo(() => debounce(measure, 250), [measure]);

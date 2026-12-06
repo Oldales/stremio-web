@@ -5,6 +5,13 @@ import Error from './Error';
 
 const transport = createTransport();
 
+let resolveCoreReady: ((core: CoreTransport) => void) | null = null;
+if (typeof window !== 'undefined' && !window.__veraCoreReady) {
+    window.__veraCoreReady = new Promise<CoreTransport>((resolve) => {
+        resolveCoreReady = resolve;
+    });
+}
+
 type Props = {
     appInfo: object,
     children: React.ReactNode,
@@ -66,11 +73,51 @@ const Core = (props: Props) => {
             }
         };
 
+        if (typeof window !== 'undefined' && typeof window.__veraOnCoreEvent !== 'function') {
+            const veraListeners = new Set<(event: NewStateEvent | CoreEventEvent) => void>();
+            const dispatchCoreEvent = (event: NewStateEvent | CoreEventEvent) => {
+                onCoreEvent(event);
+                Array.from(veraListeners).forEach((listener) => {
+                    try {
+                        listener(event);
+                    } catch (err) {
+                        console.warn('[Vera] core event listener', err);
+                    }
+                });
+                if (event && event.name === 'CoreEvent' && event.args) {
+                    const unwrapped = { event: event.args.event, args: event.args.args || null };
+                    Array.from(window.__veraCoreEvents || []).forEach((listener) => {
+                        try {
+                            listener(unwrapped);
+                        } catch (err) {
+                            console.warn('[Vera] core event listener', err);
+                        }
+                    });
+                }
+            };
+            window.__veraOnCoreEvent = (fn) => {
+                if (typeof fn !== 'function') return () => undefined;
+                veraListeners.add(fn);
+                return () => {
+                    veraListeners.delete(fn);
+                };
+            };
+            window.onCoreEvent = dispatchCoreEvent;
+        } else {
+            window.onCoreEvent = onCoreEvent;
+        }
+
         transport
             .init(props.appInfo)
             .then(() => {
                 window.core = transport;
-                window.onCoreEvent = onCoreEvent;
+                if (resolveCoreReady) {
+                    resolveCoreReady(transport);
+                    resolveCoreReady = null;
+                }
+                if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+                    window.dispatchEvent(new CustomEvent('vera:core-ready', { detail: transport }));
+                }
                 setReady(true);
                 setError(null);
             })

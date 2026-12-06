@@ -6,7 +6,7 @@ type UrlParams = Record<string, string> & {
 
 type LoadableError = string | {
     type: string,
-    content: {
+    content?: string | {
         code: number,
         message: string,
     }
