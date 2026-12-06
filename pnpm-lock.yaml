@@ -30,8 +30,8 @@ importers:
         specifier: 5.2.0
         version: 5.2.0
       '@stremio/stremio-core-web':
-        specifier: https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b2/stremio-stremio-core-web-0.69.4.tgz
-        version: https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b2/stremio-stremio-core-web-0.69.4.tgz
+        specifier: https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b3/stremio-stremio-core-web-0.69.4.tgz
+        version: https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b3/stremio-stremio-core-web-0.69.4.tgz
       '@stremio/stremio-icons':
         specifier: 5.18.0
         version: 5.18.0
@@ -1499,8 +1499,8 @@ packages:
   '@stremio/stremio-colors@5.2.0':
     resolution: {integrity: sha512-dYlPgu9W/H7c9s1zmW5tiDnRenaUa4Hg1QCyOg1lhOcgSfM/bVTi5nnqX+IfvGTTUNA0zgzh8hI3o3miwnZxTg==}
 
-  '@stremio/stremio-core-web@https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b2/stremio-stremio-core-web-0.69.4.tgz':
-    resolution: {integrity: sha512-xqFAmc3fmHrnvUaeJWAqCA7aSw1p2U9zK3PcWDbeyRtEP89Qyci+BMvkYWAIOWJWu2inSHaCeHh8yzYnDDEtCg==, tarball: https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b2/stremio-stremio-core-web-0.69.4.tgz}
+  '@stremio/stremio-core-web@https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b3/stremio-stremio-core-web-0.69.4.tgz':
+    resolution: {integrity: sha512-imIFNHoFjdTR1Or3rSYkVgay9GxHR1p0YZEulqG8RUP+91ZDL/cZ08eo50ub86GpjIdwEHfsTc/d84tA6N768g==, tarball: https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b3/stremio-stremio-core-web-0.69.4.tgz}
     version: 0.69.4
 
   '@stremio/stremio-icons@5.18.0':
@@ -6681,7 +6681,7 @@ snapshots:
 
   '@stremio/stremio-colors@5.2.0': {}
 
-  '@stremio/stremio-core-web@https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b2/stremio-stremio-core-web-0.69.4.tgz':
+  '@stremio/stremio-core-web@https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b3/stremio-stremio-core-web-0.69.4.tgz':
     dependencies:
       '@babel/runtime': 7.24.1
 
