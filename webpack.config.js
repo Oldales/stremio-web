@@ -274,26 +274,41 @@ module.exports = (env, argv) => ({
                     compilation.hooks.processAssets.tap(
                         {
                             name: 'CloudflarePagesHeadersPlugin',
-                            stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+                            stage: webpack.Compilation.PROCESS_ASSETS_STAGE_SUMMARIZE,
                         },
                         () => {
                             if (!/^[0-9a-f]{40}$/.test(COMMIT_HASH)) {
                                 throw new Error(`Expected 40-hex COMMIT_HASH for _headers, got: ${COMMIT_HASH}`);
+                            }
+                            if (argv.mode === 'production' && process.env.ALLOW_DIRTY_BUILD !== '1') {
+                                const dirty = execSync('git status --porcelain').toString().trim();
+                                if (dirty) {
+                                    throw new Error(
+                                        `Refusing to emit immutable _headers under ${COMMIT_HASH} from a dirty working tree (commit first or set ALLOW_DIRTY_BUILD=1):\n${dirty}`
+                                    );
+                                }
+                            }
+                            const hashedPrefix = `${COMMIT_HASH}/`;
+                            const hashedAssets = compilation
+                                .getAssets()
+                                .map((asset) => asset.name)
+                                .filter((name) => name.startsWith(hashedPrefix) && !name.endsWith('.map'))
+                                .sort();
+                            if (hashedAssets.length === 0) {
+                                throw new Error(`Expected emitted assets under ${hashedPrefix} for _headers`);
                             }
                             const lines = [
                                 '/',
                                 '  Cache-Control: public, max-age=0, must-revalidate',
                                 '/index.html',
                                 '  Cache-Control: public, max-age=0, must-revalidate',
-                                `/${COMMIT_HASH}/binaries/*`,
-                                '  Cache-Control: public, max-age=31536000, immutable',
-                                `/${COMMIT_HASH}/scripts/*`,
-                                '  Cache-Control: public, max-age=31536000, immutable',
-                                `/${COMMIT_HASH}/styles/*`,
-                                '  Cache-Control: public, max-age=31536000, immutable',
-                                '',
-                            ].join('\n');
-                            compilation.emitAsset('_headers', new webpack.sources.RawSource(lines));
+                            ];
+                            for (const assetName of hashedAssets) {
+                                lines.push(`/${assetName}`);
+                                lines.push('  Cache-Control: public, max-age=31536000, immutable');
+                            }
+                            lines.push('');
+                            compilation.emitAsset('_headers', new webpack.sources.RawSource(lines.join('\n')));
                         }
                     );
                 });
