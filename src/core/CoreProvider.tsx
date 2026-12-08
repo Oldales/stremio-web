@@ -59,6 +59,9 @@ const Core = (props: Props) => {
                             break;
                         }
                         default:
+                            if (args.event === 'StorageRecovered' && typeof window !== 'undefined' && Array.isArray(args.args?.keys) && args.args.keys.length > 0) {
+                                window.__veraStorageRecovered = args.args.keys.filter((k: unknown): k is string => typeof k === 'string');
+                            }
                             Array.from(eventListeners.current).forEach((listener) => listener(
                                 args.event,
                                 args.args,
