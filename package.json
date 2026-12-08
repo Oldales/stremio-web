@@ -26,7 +26,7 @@
         "@dnd-kit/utilities": "^3.2.2",
         "@sentry/browser": "8.42.0",
         "@stremio/stremio-colors": "5.2.0",
-        "@stremio/stremio-core-web": "https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b4/stremio-stremio-core-web-0.69.4.tgz",
+        "@stremio/stremio-core-web": "https://github.com/Oldales/stremio-core/releases/download/vera-core-web-0.69.4-b5/stremio-stremio-core-web-0.69.4.tgz",
         "@stremio/stremio-icons": "5.18.0",
         "@stremio/stremio-video": "github:Oldales/stremio-video#0ba29296666d0001e7a83f6811340d399632325b",
         "@stremio/themes": "2.0.2",
