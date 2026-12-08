@@ -232,7 +232,7 @@ module.exports = (env, argv) => ({
                 maximumFileSizeToCacheInBytes: 20000000,
                 clientsClaim: true,
                 skipWaiting: false,
-                exclude: [/(^|\/)_headers$/],
+                exclude: [/\.map$/, /^manifest.*\.js$/, /(^|\/)_headers$/],
                 runtimeCaching: [{
                     urlPattern: /^https:\/\/(?:www\.)?gravatar\.com\/avatar\//,
                     handler: 'StaleWhileRevalidate',
