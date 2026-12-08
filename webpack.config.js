@@ -232,6 +232,7 @@ module.exports = (env, argv) => ({
                 maximumFileSizeToCacheInBytes: 20000000,
                 clientsClaim: true,
                 skipWaiting: false,
+                exclude: [/(^|\/)_headers$/],
                 runtimeCaching: [{
                     urlPattern: /^https:\/\/(?:www\.)?gravatar\.com\/avatar\//,
                     handler: 'StaleWhileRevalidate',
@@ -267,5 +268,36 @@ module.exports = (env, argv) => ({
             faviconsPath: 'favicons',
             imagesPath: 'images',
         }),
+        {
+            apply(compiler) {
+                compiler.hooks.thisCompilation.tap('CloudflarePagesHeadersPlugin', (compilation) => {
+                    compilation.hooks.processAssets.tap(
+                        {
+                            name: 'CloudflarePagesHeadersPlugin',
+                            stage: webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+                        },
+                        () => {
+                            if (!/^[0-9a-f]{40}$/.test(COMMIT_HASH)) {
+                                throw new Error(`Expected 40-hex COMMIT_HASH for _headers, got: ${COMMIT_HASH}`);
+                            }
+                            const lines = [
+                                '/',
+                                '  Cache-Control: public, max-age=0, must-revalidate',
+                                '/index.html',
+                                '  Cache-Control: public, max-age=0, must-revalidate',
+                                `/${COMMIT_HASH}/binaries/*`,
+                                '  Cache-Control: public, max-age=31536000, immutable',
+                                `/${COMMIT_HASH}/scripts/*`,
+                                '  Cache-Control: public, max-age=31536000, immutable',
+                                `/${COMMIT_HASH}/styles/*`,
+                                '  Cache-Control: public, max-age=31536000, immutable',
+                                '',
+                            ].join('\n');
+                            compilation.emitAsset('_headers', new webpack.sources.RawSource(lines));
+                        }
+                    );
+                });
+            },
+        },
     ].filter(Boolean)
 });
